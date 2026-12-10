@@ -5,8 +5,8 @@ import java.util.HashMap;
 /**
  * 대출 데이터베이스 클래스 (HashMap으로 구현)
  *
- * @author (2023320040 이기웅)
- * @version (2026.12.09)
+ * @author (2023320040 이기웅, 2023320022 편규빈)
+ * @version (2026.12.10)
  */
 public class LoanDB
 {
@@ -34,4 +34,14 @@ public class LoanDB
         return loanMap.get(bookID);
     }
 
+     /**
+     * Loan 객체 삭제 메소드
+     *
+     * @param  bookID  삭제할 대출 객체의 도서 등록번호
+     */
+    public void delete(String bookID)
+    {
+        loanMap.remove(bookID);
+    }
 }
+

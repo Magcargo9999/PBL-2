@@ -1,34 +1,54 @@
 package coreEngine;
 
+import java.time.LocalDate;
+
 /**
  * 반납 객체를 생성하는 클래스
  *
  * @author (2023320022 편규빈)
- * @version (2026.12.09)
+ * @version (2026.12.10)
  */
 public class Return
 {
-    // 인스턴스 변수 - 다음의 예제를 사용자에 맞게 변경하세요.
-    private int x;
+    private String stID;
+    private String bookID;
+    private LocalDate loanDate;
+    private LocalDate returnDate;
+    private boolean resultOverdue;
 
     /**
      * Return 클래스의 객체 생성자
+     *
+     * @param  stID  이용자 ID
+     * @param  bookID  도서 등록번호
+     * @param  loanDate  대출일
+     * @param  returnDate  실제 반납일
+     * @param  resultOverdue  연체 여부
      */
-    public Return()
+    public Return(String stID, String bookID, LocalDate loanDate,
+    LocalDate returnDate, boolean resultOverdue)
     {
-        // 인스턴스 변수 초기화
-        x = 0;
+        this.stID = stID;
+        this.bookID = bookID;
+        this.loanDate = loanDate;
+        this.returnDate = returnDate;
+        this.resultOverdue = resultOverdue;
     }
 
     /**
-     * 예제 메소드 - 이 주석을 사용자에 맞게 바꾸십시오
+     * 반납 객체의 정보를 화면에 출력할 문자열로 만드는 메소드
      *
-     * @param  y  메소드의 샘플 파라미터
-     * @return    x 더하기 y의 결과값을 반환
+     * @return    대출일, 반납일, 연체 여부
      */
-    public int sampleMethod(int y)
+    public String display()
     {
-        // 여기에 코드를 작성하세요.
-        return x + y;
+        String overdue;
+        if (resultOverdue) {
+            overdue = "연체";
+        }
+        else {
+            overdue = "정상";
+        }
+        return "(대출일 : " + loanDate + ", 반납일 : " + returnDate + ", 연체 여부 : " + overdue + ")";
     }
 }

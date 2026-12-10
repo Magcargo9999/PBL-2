@@ -42,8 +42,54 @@ public class Loan
     {
         return "(대출일 : " + loanDate + ", 반납기한 : " + returnDue + ")";
     }
+    
+      /**
+     * 반납일을 기준으로 연체 여부를 검사하는 메소드
+     *
+     * @param  returnDate  실제 반납일
+     * @return    연체 여부 (true: 연체, false: 정상 반납)
+     */
+    public boolean checkOverdue(LocalDate returnDate)
+    {
+        return returnDate.isAfter(returnDue);
+    }
 
+    /**
+     * 대출일을 반환하는 메소드
+     *
+     * @return    대출일
+     */
+    public LocalDate getLoanDate()
+    {
+        return loanDate;
+    }
 
+    /**
+     * 대출 도서와의 연결을 해제하는 메소드
+     *
+     * @param  book  연결을 해제할 도서 객체
+     */
+    public void disconnect(Book book)
+    {
+        if (this.book == book) {
+            this.book = null;
+        }
+    }
 
-
+    /**
+     * 대출 이용자와의 연결을 해제하는 메소드
+     *
+     * @param  user  연결을 해제할 이용자 객체
+     */
+    public void disconnect(User user)
+    {
+        if (this.user == user) {
+            this.user = null;
+        }
+    }
 }
+
+
+
+
+

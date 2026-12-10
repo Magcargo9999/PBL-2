@@ -1,12 +1,12 @@
 package coreEngine;
-
+import java.time.LocalDate;
 import java.util.TreeSet;
 
 /**
  * 도서관관리시스템 클래스
  *
  * @author (2023320022 편규빈, 2025320070 복창희)
- * @version (2026.12.09)
+ * @version (2026.12.10)
  */
 public class NewLibMS
 {
@@ -122,6 +122,52 @@ public class NewLibMS
         }
     }
 
+    /**
+     * 책을 반납하는 작업을 수행하는 메소드 : 반납 기록을 반납DB에 저장하고 대출DB에서 대출 기록을 삭제한다.
+     *
+     * @param  bookID  도서 등록번호
+     * @return    화면에 표시할 반납 결과
+     */
+    public String returnBook(String bookID)
+    {
+        Book book = bookDB.search(bookID);
+
+        if (book == null) {
+            return ">>반납 실패 : 등록되지 않은 도서입니다.";
+        }
+
+        String bookInfo = book.display();
+
+        boolean resultBook = book.check();
+
+        if (resultBook) {
+            return ">>반납 실패 : 현재 대출 중인 도서가 아닙니다.";
+        }
+
+        Loan loan = loanDB.getLoan(bookID);
+
+        LocalDate returnDate = LocalDate.now();
+        boolean resultOverdue = loan.checkOverdue(returnDate);
+        LocalDate loanDate = loan.getLoanDate();
+
+        User user = loan.user;
+        String stID = user.getStID();
+
+        Return returned = new Return(stID, bookID, loanDate, returnDate, resultOverdue);
+
+        String returnInfo = returned.display();
+
+        returnDB.save(returned);
+
+        book.disconnect(loan);
+        user.disconnect(loan);
+        loan.disconnect(book);
+        loan.disconnect(user);
+
+        loanDB.delete(bookID);
+
+        return ">>반납 완료 : " + bookInfo + " " + returnInfo;
+    }
 
     /**
      * 대출가능한 책의 목록을 등록번호 오름차순으로 만드는 메소드

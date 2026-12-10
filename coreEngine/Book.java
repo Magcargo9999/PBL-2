@@ -3,7 +3,7 @@ package coreEngine;
 /**
  * 책 객체를 생성하는 클래스
  *
- * @author (2023320040 이기웅)
+ * @author (2023320040 이기웅, 2023320022 편규빈)
  * @version (2026.12.10)
  */
 public class Book
@@ -48,4 +48,16 @@ public class Book
         return loan == null;
     }
 
+     /**
+     * 대출 객체와 책의 연결을 해제하는 메소드
+     *
+     * @param  loan  연결을 해제할 대출 객체
+     */
+    public void disconnect(Loan loan)
+    {
+        if (this.loan == loan) {
+            this.loan = null;
+        }
+    }
 }
+
