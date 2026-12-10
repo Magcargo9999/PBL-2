@@ -1,34 +1,173 @@
 package coreEngine;
 
+import java.util.TreeSet;
+
 /**
  * 도서관관리시스템 클래스
  *
- * @author (2023320022 편규빈)
+ * @author (2023320022 편규빈, 2025320070 복창희)
  * @version (2026.12.09)
  */
 public class NewLibMS
 {
-    // 인스턴스 변수 - 다음의 예제를 사용자에 맞게 변경하세요.
-    private int x;
+    private String name;
+    private BookDB bookDB;
+    private UserDB userDB;
+    private LoanDB loanDB;
+    private ReturnDB returnDB;
 
     /**
-     * NewLibMS 클래스의 객체 생성자
+     * NewLibMS 클래스의 객체 생성자 : 도서관 이름을 설정하고 데이터베이스(책DB, 이용자DB, 대출DB, 반납DB)를 생성한다.
+     *
+     * @param  name  도서관 이름
      */
-    public NewLibMS()
+    public NewLibMS(String name)
     {
-        // 인스턴스 변수 초기화
-        x = 0;
+        this.name = name;
+        bookDB = new BookDB();
+        userDB = new UserDB();
+        loanDB = new LoanDB();
+        returnDB = new ReturnDB();
     }
 
     /**
-     * 예제 메소드 - 이 주석을 사용자에 맞게 바꾸십시오
+     * 책을 빌리는 작업을 수행하는 메소드
      *
-     * @param  y  메소드의 샘플 파라미터
-     * @return    x 더하기 y의 결과값을 반환
+     * @param  bookID  도서 등록번호
+     * @param  stID  이용자 ID
+     * @return    화면에 표시할 대출 결과
      */
-    public int sampleMethod(int y)
+    public String borrowBook(String bookID, String stID)
     {
-        // 여기에 코드를 작성하세요.
-        return x + y;
+        Book book = bookDB.search(bookID);
+        User user = userDB.search(stID);
+
+        String bookInfo;
+        String userInfo;
+
+        if (book != null && user != null) {
+            bookInfo = book.display();
+            userInfo = user.display();
+        }
+        else {
+            return ">>대출 실패 : 책 또는 이용자를 찾을 수 없습니다!";
+        }
+
+        boolean resultBook = book.check();
+        boolean resultUser = user.check();
+
+        if (resultBook == false && resultUser == true) {
+            return ">>대출 실패 : 이미 대출 중인 책입니다.";
+        }
+        else if (resultBook == true && resultUser == false) {
+            return ">>대출 실패 : 이용자가 이미 3권을 대출 중입니다.";
+        }
+        else if (resultBook == false && resultUser == false) {
+            return ">>대출 실패 : 이미 대출 중인 책입니다.";
+        }
+        else {
+            Loan loan = new Loan(user, book);
+            String loanInfo = loan.display();
+            loanDB.save(bookID, loan);
+            return ">>대출 완료 : " + userInfo + " ===> " + bookInfo + " " + loanInfo;
+        }
+    }
+
+    /**
+     * 새 책을 등록하는 메소드
+     *
+     * @param  bookID  도서 등록번호
+     * @param  title  도서 제목
+     * @param  author  도서 작가
+     * @return    화면에 표시할 등록 결과
+     */
+    public String registerNewBook(String bookID, String title, String author)
+    {
+        boolean resultBookID = bookDB.check(bookID);
+
+        if (resultBookID == true) {
+            return ">>책 등록 실패 : 이미 등록된 책입니다!";
+        }
+        else {
+            Book book = new Book(bookID, title, author);
+
+            String bookInfo = book.display();
+
+            bookDB.save(book);
+
+            return ">>책 등록 완료 : " + bookInfo;
+        }
+    }
+
+    /**
+     * 새 이용자를 등록하는 메소드
+     *
+     * @param  stID  이용자 ID
+     * @param  name  이용자 이름
+     * @return    화면에 표시할 등록 결과
+     */
+    public String registerNewBorrower(String stID, String name)
+    {
+        boolean resultStID = userDB.check(stID);
+
+        if (resultStID == true) {
+            return ">>이용자 등록 실패 : 이미 등록된 이용자입니다!";
+        }
+        else {
+            User user = new User(stID, name);
+
+            userDB.save(user);
+
+            return ">>이용자 등록 완료 : " + user.display();
+        }
+    }
+
+
+    /**
+     * 대출가능한 책의 목록을 등록번호 오름차순으로 만드는 메소드
+     *
+     * @return    화면에 표시할 대출가능한 책 목록
+     */
+    public String displayBooksForLoan()
+    {
+        TreeSet<Book> bookSet = bookDB.getBookSet();
+
+        if (bookSet.size() == 0) {
+            return ">>등록된 책이 없습니다.";
+        }
+
+        String list = "----- 대출가능한 책 목록 -----";
+
+        for (Book book : bookSet) {
+            if (book.check() == true) {
+                list = list + "\n" + book.display();
+            }
+        }
+
+        return list;
+    }
+
+    /**
+     * 대출 중인 책의 목록을 등록번호 오름차순으로 만드는 메소드
+     *
+     * @return    화면에 표시할 대출 중인 책 목록
+     */
+    public String displayBooksOnLoan()
+    {
+        TreeSet<Book> bookSet = bookDB.getBookSet();
+
+        if (bookSet.size() == 0) {
+            return ">>등록된 책이 없습니다.";
+        }
+
+        String list = "----- 대출 중인 책 목록 -----";
+
+        for (Book book : bookSet) {
+            if (book.check() == false) {
+                list = list + "\n" + book.display();
+            }
+        }
+
+        return list;
     }
 }

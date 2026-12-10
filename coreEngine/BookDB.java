@@ -6,8 +6,8 @@ import java.util.Comparator;
 /**
  * 책 데이터베이스 클래스 (TreeSet으로 구현)
  *
- * @author (2023320040 이기웅)
- * @version (2026.12.10)
+ * @author (2023320022 편규빈, 2023320040 이기웅 , 2025320070 복창희)
+ * @version (2026.12.09)
  */
 public class BookDB
 {
@@ -51,4 +51,13 @@ public class BookDB
         bookSet.add(book);
     }
 
+    /**
+     * 저장된 책 객체들을 등록번호 오름차순으로 반환하는 메소드
+     *
+     * @return    등록번호 오름차순으로 정렬된 책 객체들
+     */
+    public TreeSet<Book> getBookSet()
+    {
+        return bookSet;
+    }
 }
