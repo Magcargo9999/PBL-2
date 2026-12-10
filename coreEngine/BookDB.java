@@ -1,25 +1,54 @@
 package coreEngine;
 
+import java.util.TreeSet;
+import java.util.Comparator;
+
 /**
  * 책 데이터베이스 클래스 (TreeSet으로 구현)
  *
- * @author (2023320022 편규빈)
- * @version (2026.12.09)
+ * @author (2023320040 이기웅)
+ * @version (2026.12.10)
  */
 public class BookDB
 {
-    // 인스턴스 변수 - 다음의 예제를 사용자에 맞게 변경하세요.
-    private int x;
+    private TreeSet<Book> bookSet = new TreeSet<Book>(Comparator.comparingInt(book -> Integer.parseInt(book.bookID)));
 
     /**
-     * 예제 메소드 - 이 주석을 사용자에 맞게 바꾸십시오
+     * 책 등록번호 검색 메소드
      *
-     * @param  y  메소드의 샘플 파라미터
-     * @return    x 더하기 y의 결과값을 반환
+     * @param  bookID  도서 등록번호
+     * @return    검색된 도서 객체 (없으면 null)
      */
-    public int sampleMethod(int y)
+    public Book search(String bookID)
     {
-        // 여기에 코드를 작성하세요.
-        return x + y;
+        for (Book book : bookSet) {
+            if (book.bookID.equals(bookID)) {
+                return book;
+            }
+        }
+
+        return null;
     }
+
+    /**
+     * 책 등록번호 검사 메소드
+     *
+     * @param  bookID  도서 등록번호
+     * @return    등록 여부 (true: 등록됨, false: 미등록)
+     */
+    public boolean check(String bookID)
+    {
+        return search(bookID) != null;
+    }
+
+    /**
+     * 책 객체 저장 메소드
+     *
+     * @param  book  저장할 책 객체
+     */
+    public void save(Book book)
+    {
+        bookSet.add(book);
+    }
+
 }
